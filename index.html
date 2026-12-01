@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechen-Detektiv</title>
+<style>
+/* VOICE everyday, for children at a Förderschule: calm, clear, encouraging
+   IDEA a page of school squared paper (Karopapier) with a teacher's coloured pen beside it
+   PICTURE the live Karo grid: the sum written as in the book, filling in as the child types
+   COLOUR white paper, blue grid, fountain-pen blue ink; red/blue/green for Hunderter/Zehner/Einer like Greta; red only for hints
+   TYPE Andika (made for early readers) for everything, large digits
+   LAYOUT laptop/tablet: paper left, steps right; phone: title, paper, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121726);--paper:light-dark(#fbfcff,#182036);--grid:light-dark(#cfdcef,#2b3656);--ink:light-dark(#14203f,#e4ebff);--pen:light-dark(#1d3f9e,#9fbaff);--soft:light-dark(#5a6684,#9aa6c4);--line:light-dark(#d9e1ee,#2c3654);--panel:light-dark(#f2f5fb,#1b2338);--t:light-dark(#7b2cbf,#c79bff);--h:light-dark(#c8102e,#ff7a8a);--z:light-dark(#1f5fbf,#7fb0ff);--e:light-dark(#2b8a3e,#6fd58a);--ok:light-dark(#237a36,#6fd58a);--warn:light-dark(#b3261e,#ff8a80);--warnbg:light-dark(#fff1ef,#3a1f24);--okbg:light-dark(#ecf8ee,#173225);--cs:38px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Andika,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--soft);margin:0 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.grp{display:flex;gap:6px;align-items:center;flex:none;padding-right:10px;border-right:1px solid var(--line)}
+.grp b{font-size:14px;color:var(--soft);font-weight:700}
+.chip{flex:none;font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:var(--bg)}
+.own{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.own input{width:7.5em}
+input{font:inherit;font-size:22px;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);letter-spacing:.06em}
+input:focus,button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:48px;padding:8px 18px;border-radius:10px;border:0;background:var(--pen);color:var(--bg);font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;color:var(--pen);border:2px solid var(--pen)}
+.btn:disabled{opacity:.4;cursor:default}
+.work{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.paper{background-color:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;position:sticky;top:12px}
+.grid{display:grid;grid-auto-rows:var(--cs);width:max-content;margin:0 auto;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:var(--cs) var(--cs);border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.c{display:flex;align-items:center;justify-content:center;font-size:calc(var(--cs)*.66);color:var(--pen);font-variant-numeric:tabular-nums}
+.c.hd{color:var(--ink);font-weight:700}
+.c.lab{font-size:calc(var(--cs)*.5);font-weight:700}
+.c.bad{color:var(--warn)}
+.c.ghost{color:var(--grid)}
+.c.rule{box-shadow:inset 0 3px 0 var(--ink)}
+.c.cur{background:color-mix(in srgb,var(--pen) 12%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--soft);margin-top:14px;justify-content:center}
+.legend span{white-space:nowrap}
+.steps{display:grid;gap:12px}
+.step{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.step.on{border-color:var(--pen);box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 18%,transparent)}
+.step.done{background:var(--okbg);border-color:transparent}
+.step.wait{opacity:.5}
+.st{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.st h3{margin:0;font-size:18px}
+.st .q{font-size:20px;font-weight:700;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row input{flex:1 1 9em}
+.okmark{color:var(--ok);font-weight:700;display:flex;align-items:center;gap:6px}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--warnbg);border-left:5px solid var(--warn)}
+.fb p{margin:0 0 6px}
+.fb .m{font-weight:700;color:var(--warn)}
+.fb .h{background:var(--bg);border-radius:8px;padding:8px 10px;margin:8px 0}
+.fb .acts{display:flex;gap:8px;flex-wrap:wrap}
+.fin{border-radius:14px;padding:16px;background:var(--okbg)}
+.fin h3{margin:0 0 4px;font-size:24px;color:var(--ok)}
+.amp{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.amp button{min-height:48px;padding:8px 14px;border-radius:24px;border:2px solid var(--line);background:var(--bg);color:var(--ink);display:flex;gap:8px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.note{font-size:14px;color:var(--soft)}
+.greta ol{padding-left:1.3em}
+.greta li{margin-bottom:6px}
+@media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}.paper{position:static}}
+@media(max-width:480px){:root{--cs:28px}input{font-size:20px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Rechen-Detektiv</h1>
+  <p class="sub">Rechne Zeile für Zeile. Wenn etwas nicht stimmt, sucht der Detektiv mit dir den Fehler.</p>
+  <div class="chips" id="chips" role="group" aria-label="Aufgabe wählen"></div>
+  <form class="own" id="ownForm">
+    <label for="ownA">Eigene Aufgabe:</label>
+    <input id="ownA" inputmode="numeric" autocomplete="off" placeholder="1053">
+    <span aria-hidden="true">·</span>
+    <input id="ownB" inputmode="numeric" autocomplete="off" placeholder="365" aria-label="zweite Zahl">
+    <button class="btn ghost" type="submit">Los</button>
+  </form>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="work">
+    <section class="paper" aria-label="Karopapier">
+      <div class="grid" id="grid"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="steps" id="steps" aria-live="polite"></section>
+  </div>
+
+  <details class="greta" style="margin-top:28px">
+    <summary>So rechnet Greta (Aufgabe 2 im Buch)</summary>
+    <p>Greta rechnet <b>1053 · 365</b>. Sie zerlegt die 365 in <b style="color:var(--h)">300</b> + <b style="color:var(--z)">60</b> + <b style="color:var(--e)">5</b>.</p>
+    <ol>
+      <li><b style="color:var(--h)">Hunderter-Aufgabe:</b> 1053 · 300. Sie rechnet 1053 · 3 = 3159 und hängt zwei Nullen an: 315 900.</li>
+      <li><b style="color:var(--z)">Zehner-Aufgabe:</b> 1053 · 60. Sie rechnet 1053 · 6 = 6318 und hängt eine Null an: 63 180.</li>
+      <li><b style="color:var(--e)">Einer-Aufgabe:</b> 1053 · 5 = 5265. Hier kommt keine Null dran.</li>
+      <li><b>Addieren:</b> 315 900 + 63 180 + 5 265 = 384 345. Die kleinen Zahlen über dem Strich sind die Überträge.</li>
+    </ol>
+    <p><b>Darauf musst du achten:</b> die richtige Zahl an Nullen, die Überträge beim Malnehmen und beim Addieren, und dass alle Ziffern genau untereinander stehen.</p>
+  </details>
+
+  <details id="teacher">
+    <summary>Für die Lehrkraft: Fehlerübersicht auf diesem Tablet</summary>
+    <p class="note">Gezählt wird jeder falsche Versuch, nach Fehlerart. Es werden keine Namen gespeichert, nur Zahlen auf diesem Gerät. Ideal: vor jedem neuen Kind zurücksetzen und am Ende kurz draufschauen.</p>
+    <div class="scroll"><table><thead><tr><th>Fehlerart</th><th>Anzahl</th><th>Was hilft</th></tr></thead><tbody id="tBody"></tbody></table></div>
+    <p id="tAmp" style="margin-top:12px"></p>
+    <button class="btn ghost" id="reset" type="button">Zähler zurücksetzen</button>
+  </details>
+</div></main>
+
+<script>
+{
+const SETS=[
+  {g:'Greta',l:['1053·365']},
+  {g:'3a',l:['62325·6','48032·5','51640·8','29007·7']},
+  {g:'3b',l:['23456·10','51234·30','16747·60','6178·100']},
+  {g:'3c',l:['12431·42','54380·16','35274·57','47088·68']},
+  {g:'3d',l:['46247·123','5672·237','6741·631','5419·99']}];
+const ALL=SETS.flatMap(s=>s.l);
+const PL=['Einer','Zehner','Hunderter','Tausender'];
+const PC=['var(--e)','var(--z)','var(--h)','var(--t)'];
+const TYPES={
+  null:['Nullen / Stellenwert','Mit Stellenwerttafel üben; erst mal 10 und mal 100 sicher machen; Nullen zuerst hinschreiben lassen.'],
+  ziffer:['Falsche Ziffer genommen','Ziffern des 2. Faktors farbig markieren (H rot, Z blau, E grün), Rest mit Finger oder Karte abdecken.'],
+  uebertrag:['Übertrag beim Malnehmen','Überträge klein über die nächste Stelle schreiben lassen; laut mitsprechen: "7 mal 6 ist 42, schreibe 2, merke 4".'],
+  einmaleins:['Einmaleins-Fehler','Einmaleins-Reihen gezielt wiederholen; Einmaleins-Tafel als Hilfe erlauben.'],
+  dreher:['Zahlendreher','Von rechts nach links schreiben, jede Ziffer in ein eigenes Kästchen; Ergebnis laut vorlesen.'],
+  addUe:['Übertrag beim Addieren','Spaltenweise addieren mit Übertragszeile; erst schriftliche Addition einzeln üben.'],
+  add:['Rechenfehler beim Addieren','Spalten mit Lineal abdecken; Ziffern exakt untereinander schreiben.'],
+  sonst:['Anderer Fehler','Kind laut vorrechnen lassen und zuhören, wo es hakt.'],
+  gezeigt:['Lösung anzeigen lassen','Diese Zeile gemeinsam besprechen.']};
+const fmt=n=>n.toLocaleString('de-DE');
+const digs=n=>String(n).split('').reverse().map(Number);
+const same=(x,y)=>String(x).split('').sort().join('')===String(y).split('').sort().join('')&&x!==y;
+const nulls=k=>k===0?'keine Null':k===1?'eine Null':k+' Nullen';
+let stats={types:{},amp:{g:0,y:0,r:0}};
+try{const s=JSON.parse(localStorage.getItem('rd-stats')||'null');if(s&&s.types)stats=s}catch(e){}
+const save=()=>{try{localStorage.setItem('rd-stats',JSON.stringify(stats))}catch(e){}};
+let st=null,cur='';
+
+function rowDiag(a,d,k,u){
+  const pow=10**k,E=a*d*pow,base=a*d,P=PL[k];
+  if(u===E)return null;
+  if(k>0&&u===base)return{t:'null',m:'Gut gerechnet! Aber die Nullen fehlen.',h:`Das ist die ${P}-Aufgabe: ${fmt(a)} · ${d*pow}, nicht nur · ${d}. Häng ${nulls(k)} hinten an.`};
+  for(let j=0;j<6;j++)if(j!==k&&u===base*10**j)return{t:'null',m:'Die Ziffern stimmen, aber nicht die Zahl der Nullen.',h:`Bei der ${P}-Aufgabe ${k>1?'gehören':'gehört'} ${nulls(k)} ans Ende. Du hast ${nulls(j)}.`};
+  for(let e=0;e<10;e++)if(e!==d&&(u===a*e*pow||u===a*e))return{t:'ziffer',m:`Du hast mit ${e} gerechnet.`,h:`In dieser Zeile ist die ${P}-Ziffer eine ${d}. Leg den Finger darauf und rechne ${fmt(a)} · ${d}.`};
+  if(k>0&&u%pow!==0)return{t:'null',m:'Am Ende fehlen die Nullen.',h:`Schreib zuerst ${nulls(k)} ganz rechts hin. Dann rechnest du ${fmt(a)} · ${d} und schreibst das Ergebnis davor.`};
+  const v=u/pow,ds=digs(a),car=[0];
+  ds.forEach((x,i)=>car.push(Math.floor((x*d+car[i])/10)));
+  const nc=Number(ds.map(x=>(x*d)%10).reverse().join(''));
+  if(v===nc)return{t:'uebertrag',m:'Du hast die Überträge vergessen.',h:'Kommt beim Malnehmen eine zweistellige Zahl raus, schreibst du nur die Einer hin. Den Zehner merkst du dir klein als Übertrag und zählst ihn bei der nächsten Stelle dazu.'};
+  if(same(v,base))return{t:'dreher',m:'Alle Ziffern sind da, aber in falscher Reihenfolge.',h:'Schreib das Ergebnis von rechts nach links, jede Ziffer in ein eigenes Kästchen.'};
+  const vd=digs(v),bd=digs(base);let p=0;
+  while(p<Math.max(vd.length,bd.length)&&vd[p]===bd[p])p++;
+  const wo=`${p+1}. Ziffer von rechts${k>0?' (ohne die Nullen)':''}`;
+  if(p<ds.length){const pr=ds[p]*d,c=car[p];
+    if(c>0&&vd[p]===pr%10)return{t:'uebertrag',m:`Bei der ${wo} fehlt der Übertrag.`,h:`${ds[p]} · ${d} = ${pr}. Dazu kommt der Übertrag ${c}. Was ist ${pr} + ${c}?`};
+    return{t:'einmaleins',m:`Schau dir die ${wo} an.`,h:`Rechne nochmal: ${ds[p]} · ${d} = ?${c?` Dann noch + Übertrag ${c}.`:''}`}}
+  if(car[ds.length]>0)return{t:'uebertrag',m:'Ganz vorne stimmt es nicht.',h:`Der letzte Übertrag ist ${car[ds.length]}. Den schreibst du ganz vorne hin.`};
+  return{t:'sonst',m:'Da stimmt etwas nicht.',h:'Rechne die Zeile Ziffer für Ziffer von rechts nach links und sprich dabei leise mit.'};
+}
+function sumDiag(vals,u){
+  const S=vals.reduce((x,y)=>x+y,0);if(u===S)return null;
+  const L=String(S).length,cols=[],car=[0];
+  for(let p=0;p<L;p++){const col=vals.map(x=>digs(x)[p]||0);cols.push(col);car.push(Math.floor((col.reduce((x,y)=>x+y,0)+car[p])/10))}
+  const nc=Number(cols.map(c=>c.reduce((x,y)=>x+y,0)%10).reverse().join(''));
+  if(u===nc)return{t:'addUe',m:'Beim Addieren fehlen die Überträge.',h:'Ist die Summe einer Spalte 10 oder mehr, schreibst du nur die Einer hin. Den Zehner schreibst du klein unter die nächste Spalte links.'};
+  if(same(u,S))return{t:'dreher',m:'Alle Ziffern sind da, aber in falscher Reihenfolge.',h:'Schreib das Ergebnis Spalte für Spalte von rechts nach links.'};
+  const ud=digs(u),sd=digs(S);let p=0;while(p<L&&ud[p]===sd[p])p++;
+  if(p>=L)return{t:'add',m:'Vorne ist eine Ziffer zu viel.',h:'Schau, ob ganz links wirklich noch etwas hinkommt.'};
+  const col=cols[p].filter((x,i)=>String(vals[i]).length>p),sm=cols[p].reduce((x,y)=>x+y,0),c=car[p];
+  const ex=`${col.join(' + ')||'0'}${c?` + Übertrag ${c}`:''}`;
+  if(c>0&&ud[p]===sm%10)return{t:'addUe',m:`In der ${p+1}. Spalte von rechts fehlt der Übertrag.`,h:`Rechne: ${ex} = ?`};
+  return{t:'add',m:`In der ${p+1}. Spalte von rechts stimmt es nicht.`,h:`Rechne nochmal: ${ex} = ?`};
+}
+
+function load(task){
+  cur=task;const[a,b]=task.split('·').map(Number);const bd=digs(b),rows=[];
+  for(let k=bd.length-1;k>=0;k--)if(bd[k]>0)rows.push({d:bd[k],k,val:'',ok:false,tries:0,diag:null,lvl:0,shown:false});
+  const multi=rows.length>1;
+  st={a,b,rows,sum:multi?{val:'',ok:false,tries:0,diag:null,lvl:0,shown:false}:null,act:0,rated:false};
+  render();focusAct();
+}
+const steps=()=>st.sum?[...st.rows,st.sum]:st.rows;
+const isDone=()=>steps().every(s=>s.ok);
+
+function renderChips(){
+  document.getElementById('chips').innerHTML=SETS.map(s=>`<div class="grp"><b>${s.g}</b>${s.l.map(t=>`<button class="chip" type="button" data-t="${t}" aria-pressed="${t===cur}">${t.replace('·',' · ')}</button>`).join('')}</div>`).join('');
+}
+function renderPaper(){
+  const{a,b}=st,head=`${a}·${b}`,res=String(a*b);
+  const W=Math.max(head.length,res.length)+2,cells=[];
+  const line=(chars,cls='',lab='',lc='')=>{const pad=W-1-chars.length;
+    cells.push(`<div class="c lab" style="color:${lc}">${lab}</div>`);
+    for(let i=0;i<pad;i++)cells.push(`<div class="c ${cls}"></div>`);
+    chars.forEach(ch=>cells.push(`<div class="c ${cls} ${ch.c||''}">${ch.v}</div>`))};
+  line(head.split('').map(v=>({v})),'hd');
+  st.rows.forEach((r,i)=>{const v=r.val||'';const on=st.act===i&&!r.ok;
+    const ch=v?v.split('').map(x=>({v:x,c:r.diag&&!r.ok?'bad':''})):[{v:'',c:''}];
+    line(ch,on?'cur':'',PL[r.k][0],PC[r.k])});
+  if(st.sum){const s=st.sum,v=s.val||'';
+    line(v?v.split('').map(x=>({v:x,c:s.diag&&!s.ok?'bad':''})):[{v:''}],'rule'+(st.act===st.rows.length&&!s.ok?' cur':''),'=','var(--ink)')}
+  const g=document.getElementById('grid');g.style.gridTemplateColumns=`repeat(${W},var(--cs))`;g.innerHTML=cells.join('');
+  document.getElementById('legend').innerHTML=st.rows.map(r=>`<span><b style="color:${PC[r.k]}">${PL[r.k][0]}</b> = ${PL[r.k]}-Aufgabe</span>`).join('');
+}
+const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function stepHTML(s,i,isSum){
+  const done=s.ok,on=st.act===i&&!done,wait=i>st.act;
+  const title=isSum?'Addieren':`${PL[s.k]}-Aufgabe`;
+  const q=isSum?st.rows.map(r=>fmt(Number(r.val))).join(' + '):`${fmt(st.a)} · ${fmt(s.d*10**s.k)}`;
+  const col=isSum?'var(--ink)':PC[s.k];
+  let body='';
+  if(done)body=`<div class="okmark">${check} ${fmt(Number(s.val))}${s.shown?' (gezeigt)':''}</div>`;
+  else if(on){body=`<div class="row"><input id="in-${i}" inputmode="numeric" autocomplete="off" value="${s.val}" aria-label="Ergebnis ${title}"><button class="btn" type="button" data-chk="${i}">Prüfen</button></div>`;
+    if(s.diag)body+=`<div class="fb"><p class="m">${s.diag.m}</p>${s.lvl>0?`<p class="h">${s.diag.h}</p>`:''}<div class="acts">${s.lvl===0?`<button class="btn ghost" type="button" data-more="${i}">Mehr Hilfe</button>`:''}${s.tries>=3?`<button class="btn ghost" type="button" data-show="${i}">Lösung zeigen</button>`:''}</div></div>`;}
+  else if(!isSum&&!wait)body='';
+  return`<div class="step ${done?'done':on?'on':'wait'}"><div class="st"><h3 style="color:${col}">${i+1}. ${title}</h3><span class="q">${wait&&isSum?'':q}</span></div>${body}</div>`;
+}
+function renderSteps(){
+  let h=steps().map((s,i)=>stepHTML(s,i,st.sum&&i===st.rows.length)).join('');
+  if(isDone()){h+=`<div class="fin"><h3>Geschafft!</h3><p style="margin:0">${fmt(st.a)} · ${fmt(st.b)} = <b>${fmt(st.a*st.b)}</b></p>`;
+    if(!st.rated)h+=`<p style="margin:10px 0 0"><b>Wie sicher warst du?</b></p><div class="amp"><button type="button" data-amp="g"><span class="dot" style="background:#2b8a3e"></span>Ich kann das</button><button type="button" data-amp="y"><span class="dot" style="background:#e0a100"></span>Ging so</button><button type="button" data-amp="r"><span class="dot" style="background:#c8102e"></span>Ich brauche Hilfe</button></div>`;
+    else h+=`<p style="margin:10px 0">Danke! Weiter geht's.</p>`;
+    h+=`<button class="btn" type="button" id="next">Nächste Aufgabe</button></div>`}
+  document.getElementById('steps').innerHTML=h;
+}
+function renderTeacher(){
+  document.getElementById('tBody').innerHTML=Object.keys(TYPES).map(t=>`<tr><td>${TYPES[t][0]}</td><td class="n">${stats.types[t]||0}</td><td>${TYPES[t][1]}</td></tr>`).join('');
+  const a=stats.amp;document.getElementById('tAmp').textContent=`Selbsteinschätzung nach Aufgaben: ${a.g} × "Ich kann das", ${a.y} × "Ging so", ${a.r} × "Ich brauche Hilfe".`;
+}
+function render(){renderChips();renderPaper();renderSteps();renderTeacher()}
+function focusAct(){const el=document.getElementById('in-'+st.act);if(el)el.focus({preventScroll:true})}
+function log(t){stats.types[t]=(stats.types[t]||0)+1;save()}
+function advance(){while(st.act<steps().length&&steps()[st.act].ok)st.act++}
+function doCheck(i){
+  const s=steps()[i],el=document.getElementById('in-'+i);
+  const raw=(el?el.value:s.val).replace(/\D/g,'');s.val=raw;
+  if(!raw){render();focusAct();return}
+  const u=Number(raw),isSum=st.sum&&i===st.rows.length;
+  s.diag=isSum?sumDiag(st.rows.map(r=>Number(r.val)),u):rowDiag(st.a,s.d,s.k,u);
+  if(!s.diag){s.ok=true;advance()}else{s.tries++;s.lvl=0;log(s.diag.t)}
+  render();focusAct();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t){load(t.dataset.t);return}
+  if(t.dataset.chk){doCheck(Number(t.dataset.chk));return}
+  if(t.dataset.more){steps()[Number(t.dataset.more)].lvl=1;render();focusAct();return}
+  if(t.dataset.show){const i=Number(t.dataset.show),s=steps()[i],isSum=st.sum&&i===st.rows.length;
+    s.val=String(isSum?st.rows.reduce((x,r)=>x+Number(r.val),0):st.a*s.d*10**s.k);s.ok=true;s.shown=true;log('gezeigt');advance();render();focusAct();return}
+  if(t.dataset.amp){stats.amp[t.dataset.amp]++;save();st.rated=true;render();return}
+  if(t.id==='next'){const i=ALL.indexOf(cur);load(ALL[(i+1)%ALL.length]);return}
+  if(t.id==='reset'){if(t.dataset.arm){stats={types:{},amp:{g:0,y:0,r:0}};save();delete t.dataset.arm;t.textContent='Zähler zurücksetzen';renderTeacher()}else{t.dataset.arm='1';t.textContent='Wirklich zurücksetzen? Nochmal tippen'}}
+});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^in-(\d+)$/);if(!m)return;
+  e.target.value=e.target.value.replace(/\D/g,'');steps()[Number(m[1])].val=e.target.value;renderPaper()});
+document.addEventListener('keydown',e=>{const m=e.target.id&&e.target.id.match(/^in-(\d+)$/);if(m&&e.key==='Enter'){e.preventDefault();doCheck(Number(m[1]))}});
+document.getElementById('ownForm').addEventListener('submit',e=>{e.preventDefault();
+  const a=Number(document.getElementById('ownA').value.replace(/\D/g,'')),b=Number(document.getElementById('ownB').value.replace(/\D/g,''));
+  if(a>0&&b>0&&a<1e7&&b<1e4)load(`${a}·${b}`)});
+load('1053·365');
+}
+</script>
+</body>
+</html>
